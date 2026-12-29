@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>RescueCheck Prototyp</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#c8141b">
+<meta name="robots" content="noindex">
+<style>@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(f/b400.woff2) format("woff2")}@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(f/b500.woff2) format("woff2")}@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(f/b600.woff2) format("woff2")}@font-face{font-family:"Barlow";font-weight:700;font-display:swap;src:url(f/b700.woff2) format("woff2")}@font-face{font-family:"Barlow Semi Condensed";font-weight:600;font-display:swap;src:url(f/s600.woff2) format("woff2")}@font-face{font-family:"Barlow Semi Condensed";font-weight:700;font-display:swap;src:url(f/s700.woff2) format("woff2")}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15171b);--ink:light-dark(#16181d,#f3f3f1);--mut:light-dark(#5a5e68,#a9adb6);--line:light-dark(#d9dadd,#383c45);--soft:light-dark(#f3f3f1,#22252b);--red:#c8141b;--redt:light-dark(#b80f16,#ff7b78);--yel:#ffd400;--blue:light-dark(#0b4fc4,#8db6ff);--ok:light-dark(#16181d,#f3f3f1);--okt:light-dark(#fff,#15171b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;line-height:1.08;margin:0}
+h1{font-size:34px}h2{font-size:26px}h3{font-size:19px}p{margin:0}
+.w{max-width:680px;margin:auto;padding-inline:16px}
+header{background:var(--red);color:#fff}
+header .bar{display:flex;align-items:center;gap:10px;min-height:60px}
+header .bar b{font:700 21px "Barlow Semi Condensed",sans-serif;flex:1}
+header small{display:block;font:500 14px Barlow,sans-serif}
+.hero{padding-top:12px}.hero svg{display:block;width:100%;height:auto;margin-top:14px}
+main{padding-block:20px 48px;display:grid;gap:18px}
+section{display:grid;gap:12px}
+button,.btn,select,input,textarea{font:inherit;color:inherit;min-height:48px;border-radius:8px}
+button,.btn{border:0;background:var(--soft);font-weight:600;padding:10px 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.2}
+.pri{background:var(--red);color:#fff}.stop{background:var(--yel);color:#16181d}.line{background:none;border:1.5px solid var(--line)}
+.big{min-height:64px;font-size:19px}
+button:focus-visible,.btn:focus-within,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.5}
+select,input[type=text],input[type=number],textarea{width:100%;background:var(--bg);border:1.5px solid var(--line);padding:10px 12px}
+label{display:grid;gap:5px;font-weight:500}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.row{display:flex;gap:10px;align-items:center}.row>.g{flex:1}
+.mut{color:var(--mut);font-size:15px}
+.list>*{border-top:1.5px solid var(--line);padding-block:12px}
+.note{background:var(--yel);color:#16181d;padding:12px 14px;border-radius:8px}
+.tabs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.tabs button{padding:0;min-height:44px;border-radius:6px;font-size:15px}
+.tabs .d{background:var(--ok);color:var(--okt)}.tabs [aria-current]{background:var(--red);color:#fff}
+.fr{position:relative;aspect-ratio:4/3;background:#16181d;border-radius:10px;overflow:hidden;touch-action:manipulation}
+.fr>img,.fr>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.fr .c{position:absolute;inset:0;display:grid;place-content:center;gap:10px;padding:20px;text-align:center;color:#fff}
+.tag{position:absolute;top:10px;background:#16181dd9;color:#fff;font-size:14px;font-weight:600;padding:4px 10px;border-radius:5px;pointer-events:none}
+.cut{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#fff;pointer-events:none}
+.pin{position:absolute;width:44px;min-height:44px;height:44px;margin:-22px;padding:0;background:none;color:#fff;font-size:15px}
+.pin i{font-style:normal;width:30px;height:30px;line-height:26px;border:2px solid #fff;border-radius:50%;background:var(--red)}.pin.k i{background:#565b66}
+input[type=range]{width:100%;min-height:36px;accent-color:var(--red);margin:0}
+.seg{display:flex;gap:6px}.seg button{min-height:44px;padding:6px 14px}
+.seg [aria-pressed=true]{background:var(--ok);color:var(--okt)}.seg .bad[aria-pressed=true]{background:var(--red);color:#fff}
+.st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.st button{padding:8px 4px}
+.st [aria-pressed=true]{background:var(--ok);color:var(--okt)}.st [aria-pressed=true].bad{background:var(--red);color:#fff}
+.chk{display:flex;grid-template-columns:none;align-items:flex-start;gap:12px}.chk input{width:26px;height:26px;min-height:0;flex:none;margin:0;accent-color:var(--red)}
+.link{background:none;padding:0;min-height:44px;color:var(--redt);text-decoration:underline;justify-content:flex-start;text-align:left}
+dialog{border:0;border-radius:12px;background:var(--bg);color:var(--ink);width:min(440px,calc(100vw - 32px));padding:20px}dialog::backdrop{background:#000a}
+dialog form{display:grid;gap:14px}
+.vh{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
+.th{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.th figure{margin:0;display:grid;gap:4px;align-content:start}.th .fr{border-radius:6px}.th .pin{pointer-events:none}
+#msg{position:fixed;left:16px;right:16px;bottom:18px;margin:auto;max-width:480px;background:var(--ink);color:var(--bg);padding:13px 16px;border-radius:8px;font-weight:500;z-index:9}#msg:empty{display:none}
+</style></head><body>
+<header id="top"></header><main class="w" id="app"></main>
+<dialog id="dlg"></dialog><div id="msg" role="status"></div>
+<script>
+{
+/* ---------- Stammdaten ---------- */
+const ST=[['front','Front','Scheibe, Scheinwerfer, Blaulicht'],['bei','Beifahrerseite','Türen, Schiebetür, Spiegel'],['heck','Heck','Türen, Trittstufe, Warnmarkierung'],['fahr','Fahrerseite','Türen, Außenfächer, Tankdeckel'],['cab','Fahrerraum','Armaturen, Sitze, Funk'],['pat','Patientenraum','Trage, Schränke, Boden. Keine Patienten.']];
+const CH=['Betriebsbremse und Feststellbremse','Lenkung','Licht, Blinker, Bremslicht','Blaulicht und Martinshorn','Scheibenwischer, Sicht, Spiegel','Reifen, Sichtprüfung','Keine Warnleuchte aktiv','Sicherheitsgurte','Trage gesichert','Türen und Klappen schließen'];
+const TY=['Kratzer','Delle','Riss oder Bruch','Teil fehlt','Verschmutzung','Sonstiges'];
+const SK=['Alarm','Fahrzeug steht zu eng','Zu dunkel','Station nicht zugänglich'];
+const STA={ok:'Einsatzbereit',ein:'Eingeschränkt',aus:'Außer Betrieb'};
+const PH={a:'Schichtbeginn',e:'Schichtende'};
+const PDFJS='jspdf.umd.min.js';
+const $=s=>document.querySelector(s),app=$('#app'),top_=$('#top'),dlg=$('#dlg');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const dt=t=>new Date(t).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const dur=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' min';
+let mt;const say=t=>{$('#msg').textContent=t;clearTimeout(mt);mt=setTimeout(()=>$('#msg').textContent='',4500)};
+
+/* ---------- Speicher: nur auf diesem Gerät ---------- */
+let idb=null,persist=true;
+const openDb=()=>new Promise(r=>{try{const q=indexedDB.open('rescuecheck',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null);setTimeout(()=>r(null),4000)}catch{r(null)}});
+const tx=(m,f)=>new Promise((r,j)=>{if(!idb)return j(new Error('kein Speicher'));const t=idb.transaction('kv',m),q=f(t.objectStore('kv'));t.oncomplete=()=>r(q.result);t.onerror=t.onabort=()=>j(t.error)});
+const put=(k,v)=>tx('readwrite',s=>s.put(v,k)).catch(()=>{if(persist){persist=false;say('Achtung: Dieses Gerät speichert nicht. Daten gehen beim Schließen verloren.')}});
+const del=k=>tx('readwrite',s=>s.delete(k)).catch(()=>{});
+let meta={vehicles:[],cur:null},protos=[],draft=null,view='start',step=0,shown=null,stream=null,camOff=false,wipe=50,ghost=35;
+const saveD=()=>draft&&put('draft',draft);
+const last=v=>protos.filter(p=>p.vid===v).sort((a,b)=>b.end-a.end)[0];
+const veh=()=>meta.vehicles.find(v=>v.id===meta.cur);
+
+/* ---------- Gezeichneter Beispiel-RTW ---------- */
+const chev=(x,y,w,h)=>{let s='';for(let i=-2;i<w/50+2;i++)s+=`<path d="M${x+i*70} ${y+h}l${h} -${h}h35l-${h} ${h}z" fill="#d3141b"/>`;return `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${x} ${y} ${w} ${h}"><path d="M${x} ${y}h${w}v${h}h-${w}z" fill="#f2ea1f"/>${s}</svg>`};
+const wheel=x=>`<circle cx="${x}" cy="690" r="82" fill="#1b1d22"/><circle cx="${x}" cy="690" r="47" fill="#b9bec6"/><circle cx="${x}" cy="690" r="17" fill="#6c727d"/>`;
+const side=`<path d="M70 235q0-25 25-25h720q25 0 25 25v455H70z" fill="#fbfbf9"/><path d="M840 330h170q28 0 45 26l78 128 62 24q25 10 25 40v142H840z" fill="#fbfbf9"/><path d="M70 640h1150v50H70z" fill="#d9dbdf"/>
+<path d="M70 455h1000l63 29 62 24q25 10 25 40v12H70z" fill="#d3141b"/><path d="M70 575h1150v26H70z" fill="#f2ea1f"/>
+<path d="M880 365h125q14 0 22 13l60 102H880z" fill="#33424f"/><path d="M880 365h70l-45 115h-25z" fill="#546776"/><path d="M430 270h190v125H430z" fill="#33424f" /><path d="M430 270h90l-50 125h-40z" fill="#546776"/>
+<path d="M405 235h245v400H405zM865 345v290M1090 485v150" fill="none" stroke="#a8adb5" stroke-width="4"/><path d="M425 520h45v12h-45zM885 520h45v12h-45z" fill="#16181d"/>
+<path d="M875 298h110q12 0 12 16v16H863v-16q0-16 12-16zM85 180h95q10 0 10 14v16H75v-16q0-14 10-14z" fill="#1667e8"/><path d="M885 304h50v8h-50zM95 186h40v7H95z" fill="#8fc0ff"/>
+<path d="M1185 540h35v44h-35z" fill="#fff3b0"/><path d="M70 540h16v60H70z" fill="#a50d12"/><path d="M1070 440h34v62h-34z" fill="#23262c"/>
+<text x="235" y="380" text-anchor="middle" font-family="Barlow Semi Condensed,Arial Narrow,Arial" font-weight="700" font-size="62" fill="#d3141b">RETTUNG</text>${wheel(270)}${wheel(1030)}`;
+const flip=s=>`<g transform="translate(1280 0) scale(-1 1)">${s.replace(/<text[\s\S]*?<\/text>/,m=>`<g transform="translate(470 0) scale(-1 1)">${m}</g>`)}</g>`;
+const SC={bei:side,fahr:flip(side),
+front:`<path d="M330 190q0-30 30-30h560q30 0 30 30v330H330z" fill="#f1f1ee"/><path d="M385 360q8-38 46-38h418q38 0 46 38l42 160v190H343V520z" fill="#fbfbf9"/><path d="M425 375q5-22 28-22h374q23 0 28 22l36 135H389z" fill="#33424f"/><path d="M425 375q5-22 28-22h150L520 510H389z" fill="#546776"/><path d="M343 535h594v70H343z" fill="#d3141b"/><path d="M480 625h320v60H480z" fill="#23262c"/><path d="M360 615h95l-15 55h-80zM920 615h-95l15 55h80z" fill="#fff3b0"/><path d="M343 700h594v50H343z" fill="#8c919b"/><path d="M560 705h160v36H560z" fill="#fff"/><path d="M400 135h180v40H400zM700 135h180v40H700z" fill="#1667e8"/><path d="M412 142h80v10h-80zM712 142h80v10h-80z" fill="#8fc0ff"/><path d="M285 420h45v110h-45zM950 420h45v110h-45z" fill="#23262c"/><path d="M365 750h95v55h-95zM820 750h95v55h-95z" fill="#1b1d22"/><text x="640" y="250" text-anchor="middle" font-family="Barlow Semi Condensed,Arial" font-weight="700" font-size="70" fill="#d3141b">RETTUNG</text>`,
+heck:`<path d="M320 170q0-30 30-30h580q30 0 30 30v560H320z" fill="#fbfbf9"/>${chev(335,470,610,190)}<path d="M400 235h200v170H400zM680 235h200v170H680z" fill="#33424f"/><path d="M400 235h90l-60 170h-30zM680 235h90l-60 170h-30z" fill="#546776"/><path d="M640 190v500M350 190h580v500H350z" fill="none" stroke="#8c919b" stroke-width="5"/><path d="M600 430h20v70h-20zM660 430h20v70h-20z" fill="#16181d"/><path d="M320 500h24v120h-24zM936 500h24v120h-24z" fill="#a50d12"/><path d="M345 118h120v34H345zM815 118h120v34H815z" fill="#1667e8"/><path d="M340 730h600v36H340z" fill="#4a4f59"/><path d="M365 766h95v45h-95zM820 766h95v45h-95z" fill="#1b1d22"/>`,
+cab:`<path d="M0 0h1280v960H0z" fill="#3b4048"/><path d="M90 90h1100l70 330H20z" fill="#a9c4d3"/><path d="M90 90h420L260 420H20z" fill="#c9dbe5"/><path d="M0 420h1280v260q-300-60-640-60T0 680z" fill="#23262c"/><path d="M560 450h230v140H560z" fill="#0d2947"/><path d="M580 470h120v14H580zM580 500h170v10H580zM580 524h140v10H580z" fill="#8fc0ff"/><circle cx="310" cy="650" r="190" fill="none" stroke="#111317" stroke-width="38"/><path d="M130 640h360v36H130z" fill="#111317"/><circle cx="310" cy="655" r="62" fill="#111317"/><path d="M850 465h180v90H850z" fill="#4a4f59"/><path d="M870 485h60v14h-60z" fill="#ff9d2e"/><path d="M760 960V790q0-60 60-60h260q60 0 60 60v170z" fill="#565d68"/>`,
+pat:`<path d="M0 0h1280v960H0z" fill="#e8eaea"/><path d="M0 720h1280v240H0z" fill="#9aa3a8"/><path d="M60 90h420v250H60zM800 90h420v250H800z" fill="#fff" stroke="#b9bec6" stroke-width="5"/><path d="M270 90v250M1010 90v250" stroke="#b9bec6" stroke-width="5"/><path d="M560 60h160v26H560z" fill="#fff8cf"/><path d="M540 130h200v140H540z" fill="#23262c"/><path d="M560 210h45l16-44 24 74 18-30h60" fill="none" stroke="#59e07c" stroke-width="6"/><path d="M330 600h620q30 0 30-30v-20H760l-90-110q-14-16-36-10l-30 8 80 112H330z" fill="#e25b1f"/><path d="M330 600h650v28H330z" fill="#4a4f59"/><path d="M400 628l440 170M880 628L440 798" stroke="#7a808a" stroke-width="18"/><circle cx="430" cy="810" r="30" fill="#1b1d22"/><circle cx="850" cy="810" r="30" fill="#1b1d22"/><path d="M1060 420h120v260h-120z" fill="#d3141b"/>`};
+const svg=(st,o={})=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${o.box||'0 0 1280 960'}" width="1280" height="960"><path d="M-40 -40h1360v1040H-40z" fill="${o.night?'#8d949c':'#b7bdc3'}"/><path d="M-40 760h1360v240H-40z" fill="${o.night?'#5d636b':'#7f868e'}"/><g transform="translate(${o.dx||0} ${o.dy||0})">${['cab','pat'].includes(st)?'':'<ellipse cx="640" cy="785" rx="590" ry="28" fill="#0004"/>'}${SC[st]}${o.known?'<path d="M1000 610l55 14M1005 624l40 9" stroke="#4b5059" stroke-width="5" fill="none"/>':''}${o.neu?'<path d="M640 545q60 -14 128 22M655 565q55 -8 98 16M672 588l66 8" stroke="#2b2e35" stroke-width="7" fill="none" stroke-linecap="round"/>':''}</g></svg>`;
+const load=u=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>j(new Error('Bild nicht lesbar'));i.src=u});
+const crop=(src,w,h)=>{const c=document.createElement('canvas');c.width=1200;c.height=900;const k=Math.max(1200/w,900/h);c.getContext('2d').drawImage(src,(1200-w*k)/2,(900-h*k)/2,w*k,h*k);return c.toDataURL('image/jpeg',.78)};
+const scene=async(st,o)=>{const i=await load('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg(st,o)));return crop(i,1280,960)};
+async function seed(){
+ const v={id:'demo',name:'RTW 1 (Beispiel)',demo:true};meta={vehicles:[v],cur:'demo'};
+ const e=Date.now()-11*36e5,p={id:uid(),vid:'demo',vname:v.name,demo:true,phase:'a',start:e-168e3,end:e,active:168,photos:{},dmg:[{id:uid(),st:'bei',x:.8,y:.645,type:'Kratzer',note:'Kotflügel vorn, etwa 5 cm',since:e}],check:Object.fromEntries(CH.map((_,i)=>[i,'ok'])),km:'48210',fuel:'3/4',from:'A. Beispiel',to:'B. Muster',status:'ok',rem:''};
+ for(const s of ST)p.photos[s[0]]={img:await scene(s[0],{known:s[0]==='bei'}),t:e};
+ protos=[p];await put('meta',meta);await put('p:'+p.id,p);
+}
+
+/* ---------- Ansichten ---------- */
+const head=(t,s,b='')=>`<div class="w bar"><b>${t}<small>${s}</small></b>${b}</div>`;
+const pins=(l,ro)=>l.filter(d=>d.x!=null).map(d=>`<button class="pin ${d.known?'k':''}" ${ro?'tabindex="-1"':''} data-a="dmg" data-id="${d.id}" style="left:${d.x*100}%;top:${d.y*100}%" aria-label="${esc(d.type)} bearbeiten"><i>${d.n}</i></button>`).join('');
+const num=p=>(p.dmg.forEach((d,i)=>d.n=i+1),p.dmg);
+const missing=()=>{const m=[];ST.forEach((s,i)=>draft.photos[s[0]]||m.push([i,'Foto fehlt: '+s[1]]));const c=CH.filter((_,i)=>!draft.check[i]).length;if(c)m.push([6,c+' Prüfpunkte offen']);if(!draft.km)m.push([6,'Kilometerstand fehlt']);if(!draft.status)m.push([7,'Fahrzeugstatus wählen']);if(!draft.to.trim())m.push([7,'Name der prüfenden Person fehlt']);if(!draft.conf)m.push([7,'Bestätigung fehlt']);return m};
+function render(keep){
+ $('#msg').textContent='';
+ if(view!=='check'||step>5||draft?.photos[ST[step]?.[0]])stopCam();
+ (view==='start'?vStart:view==='proto'?vProto:vCheck)();
+ if(!keep)scrollTo(0,0);
+}
+function vStart(){
+ const v=veh(),l=v&&last(v.id),open=l?l.dmg.filter(d=>!d.fixed):[],ps=protos.filter(p=>p.vid===v?.id).sort((a,b)=>b.end-a.end);
+ top_.innerHTML=`<div class="w hero"><h1>Fahrzeugcheck zum Schichtwechsel</h1>${svg('bei',{box:'0 130 1280 680'}).replace(/<path d="M-40[^>]*>/g,'').replace('width="1280" height="960"','role="img" aria-label="Gezeichneter Rettungswagen von der Seite"')}</div>`;
+ app.innerHTML=`<section>
+ ${draft?`<div class="note"><b>${PH[draft.phase]} unterbrochen</b><br>${esc(draft.vname)}, begonnen ${dt(draft.start)}. ${Object.keys(draft.photos).length} von 6 Stationen erledigt.</div><button class="pri big" data-a="resume">Kontrolle fortsetzen</button><button class="link" data-a="discard">Angefangene Kontrolle verwerfen</button>`:`
+ <div class="row"><label class="g" for="veh">Fahrzeug<select id="veh">${meta.vehicles.map(x=>`<option value="${esc(x.id)}" ${x.id===meta.cur?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label><button class="line" data-a="addv" style="align-self:end">Neu</button></div>
+ <div class="two"><button class="pri big" data-a="go" data-p="a">Schichtbeginn</button><button class="pri big" data-a="go" data-p="e">Schichtende</button></div>
+ <p class="mut">${l?`Letzte Kontrolle: ${dt(l.end)}, ${PH[l.phase]}, ${STA[l.status]}.`:'Noch keine Kontrolle. Die erste liefert die Vergleichsbilder.'}</p>`}</section>
+ ${open.length?`<section><h2>Bekannte Schäden</h2><div class="list">${open.map(d=>`<div><b>${esc(d.type)}, ${ST.find(s=>s[0]===d.st)[1]}</b><br><span class="mut">${esc(d.note||'Ohne Notiz')}. Erfasst ${dt(d.since)}.</span></div>`).join('')}</div></section>`:''}
+ <section><h2>Protokolle</h2>${ps.length?`<div class="list">${ps.map(p=>`<div class="row"><div class="g"><b>${PH[p.phase]}</b>${p.demo?' <span class="mut">Beispiel</span>':''}<br><span class="mut">${dt(p.end)}, ${esc(p.to)}, ${neu(p)}</span></div><button data-a="open" data-id="${p.id}">Ansehen</button></div>`).join('')}</div>`:'<p class="mut">Noch keine Protokolle für dieses Fahrzeug.</p>'}</section>
+ <section><p class="mut">Prototyp. Fotos und Protokolle bleiben nur auf diesem Gerät. Andere Handys sehen sie nicht, und der Browser kann sie löschen. Wichtige Protokolle als PDF sichern.</p><button class="link" data-a="wipe">Alle Daten auf diesem Gerät löschen</button></section>`;
+}
+const neu=p=>{const n=p.dmg.filter(d=>!d.known).length;return n?n+(n>1?' neue Schäden':' neuer Schaden'):'keine neuen Schäden'};
+function vCheck(){
+ const s=ST[step],D=num(draft);
+ top_.innerHTML=head(PH[draft.phase],esc(draft.vname),'<button class="stop" data-a="stop">Einsatz-Stopp</button>');
+ const tabs=`<nav class="tabs" aria-label="Schritte">${[...ST.map(x=>[x[1],draft.photos[x[0]]]),['Checkliste',CH.every((_,i)=>draft.check[i])&&draft.km],['Abschluss',0]].map((t,i)=>`<button data-a="step" data-i="${i}" class="${t[1]?'d':''}" ${i===step?'aria-current="step"':''} aria-label="${t[0]}${t[1]?', erledigt':''}">${i+1}</button>`).join('')}</nav>`;
+ app.innerHTML=tabs+(step<6?vStation(s,D):step===6?vList():vEnd());
+ if(stream&&$('#vid')){$('#vid').srcObject=stream;$('#vid').play().catch(()=>{})}
+}
+function vStation(s,D){
+ const ph=draft.photos[s[0]],old=draft.ref[s[0]],dm=D.filter(d=>d.st===s[0]);
+ let b;
+ if(ph?.img)b=`<div class="fr" id="shot"><img src="${ph.img}" alt="Aktuelles Foto ${s[1]}">${old?`<img id="old" src="${old}" alt="Foto der vorigen Kontrolle" style="clip-path:inset(0 ${100-wipe}% 0 0)"><span class="cut" id="cut" style="left:${wipe}%"></span><span class="tag" style="left:10px">Vorher</span><span class="tag" style="right:10px">Jetzt</span>`:''}${pins(dm)}</div>
+ ${old?`<input type="range" id="wipe" min="0" max="100" value="${wipe}" aria-label="Zwischen vorherigem und jetzigem Foto schieben">`:'<p class="mut">Kein Vergleichsbild vorhanden. Dieses Foto wird die Vorlage für die nächste Kontrolle.</p>'}
+ <p><b>Neuer Schaden? Stelle im Foto antippen.</b> <span class="mut">Graue Punkte sind schon bekannt.</span></p>
+ <button class="pri big" data-a="next">Weiter</button><div class="two"><button class="line" data-a="retake">Neu aufnehmen</button><button class="line" data-a="dnew">Schaden eintragen</button></div>`;
+ else if(ph)b=`<div class="note"><b>Übersprungen:</b> ${esc(ph.skip)}</div><button class="pri big" data-a="next">Weiter</button><button class="line" data-a="retake">Doch fotografieren</button>`;
+ else b=`<div class="fr">${stream?`<video id="vid" playsinline muted autoplay></video>${old?`<img id="gh" src="${old}" alt="" style="opacity:${ghost/100}">`:''}`:`${old?`<img src="${old}" alt="Foto der vorigen Kontrolle" style="opacity:.4">`:''}<div class="c"><b>${camOff?'Live-Kamera hier nicht verfügbar':old?'Vorlage der vorigen Kontrolle':'Noch keine Vorlage'}</b>${camOff?'<span>Nimm das Foto mit der Handykamera auf.</span>':'<button class="pri big" data-a="cam">Kamera öffnen</button>'}</div>`}</div>
+ ${stream?`${old?`<label for="ghost">Vorlage einblenden<input type="range" id="ghost" min="0" max="80" value="${ghost}"></label>`:''}<button class="pri big" data-a="snap">Foto aufnehmen</button>`:''}
+ <label class="btn ${camOff?'pri big':'line'}">${camOff?'Foto aufnehmen':'Handykamera oder Foto wählen'}<input class="vh" type="file" id="file" accept="image/*" capture="environment"></label>
+ ${draft.demo?'<button class="line" data-a="demo">Beispielfoto verwenden</button>':''}
+ <button class="link" data-a="skip">Station überspringen</button>`;
+ return `<section><div><h2>${s[1]}</h2><p class="mut">${s[2]}</p></div>${b}</section>${dm.length?`<section><h3>Schäden an dieser Station</h3>${dList(dm)}</section>`:''}${ph?'':'<p class="mut">Keine Personen, Patienten oder fremden Kennzeichen fotografieren.</p>'}`;
+}
+const dList=(l,ro)=>`<div class="list">${l.map(d=>`<div class="row"><div class="g"><b>${d.n}. ${esc(d.type)}</b> ${d.fixed?'(behoben)':d.known?'(bekannt)':'(neu)'}<br><span class="mut">${ro?ST.find(s=>s[0]===d.st)[1]+'. ':''}${esc(d.note||'Ohne Notiz')}${d.known?'. Seit '+dt(d.since):''}</span></div>${ro?'':`<button data-a="dmg" data-id="${d.id}">Ändern</button>`}</div>`).join('')}</div>`;
+const vList=()=>`<section><h2>Checkliste</h2><p class="mut">Funktionsprüfung vor der Fahrt. Fotos ersetzen sie nicht. Die Liste ist ein Vorschlag, der Betreiber legt sie verbindlich fest.</p>
+ <div class="list">${CH.map((c,i)=>`<div class="row"><span class="g">${c}</span><div class="seg"><button data-a="chk" data-i="${i}" data-v="ok" aria-pressed="${draft.check[i]==='ok'}" aria-label="${c}: in Ordnung">OK</button><button class="bad" data-a="chk" data-i="${i}" data-v="bad" aria-pressed="${draft.check[i]==='bad'}" aria-label="${c}: Mangel">Mangel</button></div></div>`).join('')}</div>
+ <div class="two"><label for="km">Kilometerstand<input type="number" inputmode="numeric" id="km" min="0" value="${esc(draft.km)}"></label><label for="fuel">Tank<select id="fuel">${['','voll','3/4','1/2','1/4','Reserve'].map(f=>`<option ${f===draft.fuel?'selected':''} value="${f}">${f||'Wählen'}</option>`).join('')}</select></label></div>
+ <button class="pri big" data-a="next">Weiter</button></section>`;
+function vEnd(){
+ const m=missing(),bad=CH.filter((_,i)=>draft.check[i]==='bad');
+ return `<section><h2>Abschluss</h2>${bad.length?`<div class="note"><b>Mangel gemeldet:</b> ${bad.join(', ')}. Gefährdet er die Betriebssicherheit, darf das Fahrzeug nicht weiterfahren.</div>`:''}
+ <div><b>Fahrzeugstatus</b><div class="st" style="margin-top:6px">${Object.entries(STA).map(([k,t])=>`<button data-a="status" data-v="${k}" class="${k==='ok'?'':'bad'}" aria-pressed="${draft.status===k}">${t}</button>`).join('')}</div></div>
+ ${draft.dmg.length?dList(draft.dmg,1):'<p class="mut">Keine Schäden erfasst.</p>'}
+ <label for="rem">Bemerkung<textarea id="rem" rows="2">${esc(draft.rem)}</textarea></label>
+ <label for="to">Geprüft von<input type="text" id="to" autocomplete="off" value="${esc(draft.to)}"></label>
+ <label for="from">Übergabe mit (falls anwesend)<input type="text" id="from" autocomplete="off" value="${esc(draft.from)}"></label>
+ <label class="chk"><input type="checkbox" id="conf" ${draft.conf?'checked':''}><span>Ich habe das Fahrzeug selbst geprüft, die Angaben stimmen.</span></label>
+ <div id="miss">${missHtml(m)}</div>
+ <button class="pri big" data-a="finish">Protokoll abschließen</button></section>`;
+}
+const missHtml=m=>m.length?`<b>Noch offen</b>${m.map(x=>`<br><button class="link" data-a="step" data-i="${x[0]}">${x[1]}</button>`).join('')}`:'';
+function vProto(){
+ const p=shown;num(p);
+ top_.innerHTML=head('Protokoll '+PH[p.phase],esc(p.vname),'<button data-a="home" style="background:#fff;color:#16181d">Start</button>');
+ app.innerHTML=`<section><h2>${STA[p.status]}, ${neu(p)}</h2><p class="mut">Abgeschlossen ${dt(p.end)}. Dauer ${dur(p.active)}. Geprüft von ${esc(p.to)}${p.from?', Übergabe mit '+esc(p.from):''}. Kilometerstand ${esc(p.km)}${p.fuel?', Tank '+esc(p.fuel):''}.</p>
+ <button class="pri big" data-a="pdf">PDF speichern</button></section>
+ <section><h3>Schäden</h3>${p.dmg.length?dList(p.dmg,1):'<p>Keine.</p>'}</section>
+ <section><h3>Fotos</h3><div class="th">${ST.map(s=>{const f=p.photos[s[0]];return `<figure><div class="fr">${f?.img?`<img src="${f.img}" alt="${s[1]}">${pins(p.dmg.filter(d=>d.st===s[0]),1)}`:`<div class="c">${esc(f?.skip)}</div>`}</div><figcaption>${s[1]}</figcaption></figure>`}).join('')}</div></section>
+ <section><h3>Checkliste</h3><div class="list">${CH.map((c,i)=>`<div class="row"><span class="g">${c}</span><b ${p.check[i]==='bad'?'style="color:var(--redt)"':''}>${p.check[i]==='ok'?'OK':'Mangel'}</b></div>`).join('')}</div>${p.rem?`<p><b>Bemerkung:</b> ${esc(p.rem)}</p>`:''}</section>
+ <button class="link" data-a="delp">Protokoll löschen</button>`;
+}
+
+/* ---------- Kamera ---------- */
+function stopCam(){stream?.getTracks().forEach(t=>t.stop());stream=null}
+async function startCam(){
+ try{
+  if(!navigator.mediaDevices?.getUserMedia)throw 0;
+  const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}},audio:false});
+  if(view!=='check'||step>5){s.getTracks().forEach(t=>t.stop());return}
+  stream=s;
+ }catch{camOff=true}
+ render(1);
+}
+function setPhoto(img){draft.photos[ST[step][0]]={img,t:Date.now()};wipe=50;saveD();render(1)}
+
+/* ---------- Dialoge ---------- */
+function ask(html,ok,yes='Speichern',extra=''){dlg.innerHTML=`<form method="dialog">${html}<div class="two"><button type="button" class="line" data-a="close">Abbrechen</button><button class="pri" value="ok">${yes}</button></div>${extra}</form>`;dlg.querySelector('form').onsubmit=e=>{e.preventDefault();if(ok()!==false)dlg.close()};dlg.showModal()}
+function dDlg(d,isNew){
+ ask(`<h2>${d.known?'Bekannter Schaden':'Schaden'}</h2><label for="dt">Art<select id="dt" ${d.known?'disabled':''}>${TY.map(t=>`<option ${t===d.type?'selected':''}>${t}</option>`).join('')}</select></label><label for="dn">Notiz<input type="text" id="dn" autocomplete="off" value="${esc(d.note)}" placeholder="Lage und Größe"></label>${d.known?`<label class="chk"><input type="checkbox" id="df" ${d.fixed?'checked':''}><span>Schaden ist behoben</span></label>`:''}`,
+ ()=>{d.type=$('#dt').value;d.note=$('#dn').value.trim();if(d.known)d.fixed=$('#df').checked;if(isNew)draft.dmg.push(d);saveD();render(1)},'Speichern',!isNew&&!d.known?`<button type="button" class="link" data-a="ddel" data-id="${d.id}">Eintrag löschen</button>`:'');
+}
+const newD=(x,y)=>dDlg({id:uid(),st:ST[step][0],x,y,type:'Kratzer',note:'',since:Date.now()},true);
+
+/* ---------- PDF ---------- */
+const lib=u=>new Promise((r,j)=>{if(window.jspdf)return r();const s=document.createElement('script');s.src=u;s.onload=r;s.onerror=()=>j(new Error('PDF-Baustein nicht geladen'));document.head.append(s)});
+async function baked(p,st){
+ const i=await load(p.photos[st].img),c=document.createElement('canvas');c.width=900;c.height=675;const g=c.getContext('2d');g.drawImage(i,0,0,900,675);
+ for(const d of p.dmg.filter(d=>d.st===st&&d.x!=null)){g.beginPath();g.arc(d.x*900,d.y*675,24,0,7);g.fillStyle=d.known?'#565b66':'#c8141b';g.fill();g.lineWidth=4;g.strokeStyle='#fff';g.stroke();g.fillStyle='#fff';g.font='bold 26px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(d.n,d.x*900,d.y*675+1)}
+ return c.toDataURL('image/jpeg',.8);
+}
+async function pdf(p){
+ await lib(PDFJS);num(p);
+ const o=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true}),L=16,W=178;let y=0;
+ const need=h=>{if(y+h>280){o.addPage();y=18}};
+ const t=(s,z=10.5,b=0,c=[22,24,29])=>{o.setFont('helvetica',b?'bold':'normal').setFontSize(z).setTextColor(...c);const ls=o.splitTextToSize(String(s),W);for(const l of ls){need(z*.46);o.text(l,L,y+z*.32);y+=z*.46}};
+ o.setFillColor(200,20,27).rect(0,0,210,26,'F');o.setFont('helvetica','bold').setFontSize(18).setTextColor(255).text('Fahrzeugkontrolle '+PH[p.phase],L,12);o.setFontSize(11).setFont('helvetica','normal').text(p.vname+'  |  '+dt(p.end),L,19.5);
+ y=33;t(STA[p.status]+', '+neu(p),15,1);y+=2;
+ if(p.demo){t('Beispielprotokoll mit erfundenen Daten',10.5,1,[184,15,22]);y+=1}
+ t(`Geprüft von: ${p.to}${p.from?'    Übergabe mit: '+p.from:''}`);t(`Beginn: ${dt(p.start)}    Dauer: ${dur(p.active)}`);t(`Kilometerstand: ${p.km}${p.fuel?'    Tank: '+p.fuel:''}`);if(p.rem)t('Bemerkung: '+p.rem);
+ y+=4;t('Schäden',13,1);y+=1;if(!p.dmg.length)t('Keine.');for(const d of p.dmg)t(`${d.n}. ${d.type}, ${ST.find(s=>s[0]===d.st)[1]} (${d.fixed?'behoben':d.known?'bekannt seit '+dt(d.since):'neu'})${d.note?': '+d.note:''}`);
+ y+=4;t('Checkliste',13,1);y+=1;CH.forEach((c,i)=>t(`${p.check[i]==='ok'?'OK':'MANGEL'}   ${c}`,10.5,p.check[i]==='bad',p.check[i]==='bad'?[184,15,22]:[22,24,29]));
+ y+=4;need(80);t('Fotos',13,1);y+=1;const w=86,h=64.5;
+ for(let i=0;i<ST.length;i+=2){need(h+8);for(let j=0;j<2;j++){const s=ST[i+j],f=p.photos[s[0]],x=L+j*(w+6);if(f?.img)o.addImage(await baked(p,s[0]),'JPEG',x,y,w,h);else{o.setDrawColor(150).rect(x,y,w,h);o.setFont('helvetica','normal').setFontSize(10).setTextColor(90).text('Übersprungen: '+(f?.skip||''),x+4,y+10)}o.setFont('helvetica','normal').setFontSize(10).setTextColor(22).text(s[1]+(f?.t?', '+dt(f.t):''),x,y+h+4.5)}y+=h+9}
+ const n=o.getNumberOfPages();for(let i=1;i<=n;i++){o.setPage(i);o.setFont('helvetica','normal').setFontSize(8.5).setTextColor(90).text(`RescueCheck Prototyp. Protokoll ${p.id}. Seite ${i} von ${n}. Namen sind Selbstangaben ohne Anmeldung, die Uhrzeit stammt vom Gerät.`,L,290)}
+ return o.output('blob');
+}
+async function savePdf(p,b){
+ b.disabled=true;b.textContent='PDF wird erstellt';
+ try{
+  const data=await pdf(p),d=new Date(p.end),filename=`Fahrzeugcheck_${p.vname.replace(/[^\wäöüÄÖÜß]+/g,'_')}_${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}_${PH[p.phase]}.pdf`;
+  if(window.claude?.use){const dl=await claude.use('downloads');if(!dl)throw new Error('Speichern ist in dieser Ansicht nicht möglich. Seite im Browser öffnen.');await dl.save({filename,data})}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
+  say('PDF übergeben.');
+ }catch(e){say('PDF nicht gespeichert. '+(e?.message||''))}
+ b.disabled=false;b.textContent='PDF speichern';
+}
+
+/* ---------- Aktionen ---------- */
+const A={
+ go(b){const v=veh();if(!v)return say('Zuerst ein Fahrzeug anlegen.');const l=last(v.id);
+  const ref={};for(const s of ST){const h=protos.filter(p=>p.vid===v.id&&p.photos[s[0]]?.img).sort((a,b)=>b.end-a.end)[0];if(h)ref[s[0]]=h.photos[s[0]].img}
+  draft={id:uid(),vid:v.id,vname:v.name,demo:!!v.demo,phase:b.dataset.p,start:Date.now(),active:0,photos:{},ref,dmg:(l?.dmg||[]).filter(d=>!d.fixed).map(d=>({...d,known:true})),check:{},km:'',fuel:'',from:'',to:'',status:'',rem:'',conf:false};
+  saveD();step=0;view='check';render()},
+ resume(){const i=ST.findIndex(s=>!draft.photos[s[0]]);step=i<0?6:i;view='check';render()},
+ discard(){ask('<h2>Kontrolle verwerfen?</h2><p>Die Fotos und Einträge dieser Kontrolle werden gelöscht.</p>',()=>{draft=null;del('draft');render()},'Verwerfen')},
+ stop(){saveD();view='start';render();say('Gespeichert. Nach dem Einsatz fortsetzen.')},
+ step(b){step=+b.dataset.i;render()},next(){step++;render()},
+ cam(){startCam()},
+ snap(){const v=$('#vid');if(!v?.videoWidth)return say('Kamera startet noch.');setPhoto(crop(v,v.videoWidth,v.videoHeight))},
+ async demo(){setPhoto(await scene(ST[step][0],{known:step===1,neu:step===1&&!draft.dmg.some(d=>d.type==='Delle'),dx:9,dy:-6,night:1}))},
+ retake(){delete draft.photos[ST[step][0]];saveD();render(1)},
+ skip(){ask(`<h2>Station überspringen</h2><label for="sk">Grund<select id="sk">${SK.map(s=>`<option>${s}</option>`).join('')}</select></label>`,()=>{draft.photos[ST[step][0]]={skip:$('#sk').value};saveD();step++;render()},'Überspringen')},
+ dnew(){newD(null,null)},
+ dmg(b){if(view==='check')dDlg(draft.dmg.find(d=>d.id===b.dataset.id))},
+ ddel(b){draft.dmg=draft.dmg.filter(d=>d.id!==b.dataset.id);dlg.close();saveD();render(1)},
+ chk(b){draft.check[b.dataset.i]=b.dataset.v;saveD();render(1)},
+ status(b){draft.status=b.dataset.v;saveD();render(1)},
+ async finish(){const m=missing();if(m.length){$('#miss').innerHTML=missHtml(m);return say('Es fehlen noch Angaben.')}
+  const {ref,conf,...p}=draft;p.end=Date.now();p.to=p.to.trim();p.from=p.from.trim();protos.push(p);await put('p:'+p.id,p);await del('draft');draft=null;shown=p;view='proto';render()},
+ open(b){shown=protos.find(p=>p.id===b.dataset.id);view='proto';render()},
+ home(){view='start';render()},
+ pdf(b){savePdf(shown,b)},
+ delp(){ask('<h2>Protokoll löschen?</h2><p>Das lässt sich nicht rückgängig machen. Seine Fotos dienen dann nicht mehr als Vergleich.</p>',()=>{del('p:'+shown.id);protos=protos.filter(p=>p!==shown);view='start';render()},'Löschen')},
+ addv(){ask('<h2>Fahrzeug anlegen</h2><label for="vn">Bezeichnung<input type="text" id="vn" autocomplete="off" placeholder="Funkrufname oder Kennzeichen"></label>',()=>{const n=$('#vn').value.trim();if(!n){$('#vn').focus();return false}const v={id:uid(),name:n};meta.vehicles.push(v);meta.cur=v.id;put('meta',meta);render()},'Anlegen')},
+ wipe(){ask('<h2>Alle Daten löschen?</h2><p>Alle Fahrzeuge, Fotos und Protokolle auf diesem Gerät werden gelöscht. Danach erscheint wieder das Beispiel.</p>',()=>{tx('readwrite',s=>s.clear()).catch(()=>{}).then(async()=>{draft=null;await seed();render()})},'Löschen')},
+ close(){dlg.close()}
+};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(b)return void A[b.dataset.a](b);
+ const f=e.target.closest('#shot');if(f){const r=f.getBoundingClientRect();newD((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)}
+});
+document.addEventListener('input',e=>{const t=e.target,k=t.id;
+ if(k==='wipe'){wipe=+t.value;$('#old').style.clipPath=`inset(0 ${100-wipe}% 0 0)`;$('#cut').style.left=wipe+'%'}
+ else if(k==='ghost'){ghost=+t.value;$('#gh').style.opacity=ghost/100}
+ else if(draft&&['km','rem','to','from','fuel'].includes(k)){draft[k]=t.value;saveD()}
+ else if(k==='conf'){draft.conf=t.checked;saveD()}
+ if($('#miss')?.innerHTML)$('#miss').innerHTML=missHtml(missing())});
+document.addEventListener('change',async e=>{const t=e.target;
+ if(t.id==='veh'){meta.cur=t.value;put('meta',meta);render(1)}
+ if(t.id==='file'&&t.files[0]){const u=URL.createObjectURL(t.files[0]);try{const i=await load(u);setPhoto(crop(i,i.naturalWidth,i.naturalHeight))}catch{say('Dieses Bild lässt sich nicht lesen.')}URL.revokeObjectURL(u)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&draft){saveD();if(stream){stopCam();render(1)}}});
+setInterval(()=>{if(draft&&view==='check'&&!document.hidden){draft.active++;if(draft.active%10===0)saveD()}},1000);
+(async()=>{
+ idb=await openDb();
+ try{const ks=await tx('readonly',s=>s.getAllKeys()),vs=await tx('readonly',s=>s.getAll());ks.forEach((k,i)=>{if(k==='meta')meta=vs[i];else if(k==='draft')draft=vs[i];else if(String(k).startsWith('p:'))protos.push(vs[i])})}catch{}
+ if(!meta.vehicles.length)await seed();
+ render();
+ if(!idb){persist=false;say('Dieses Gerät speichert hier nicht. Daten gehen beim Schließen verloren.')}
+})();
+}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.storage?.persist?.();
+</script></body></html>
